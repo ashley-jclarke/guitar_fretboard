@@ -1,0 +1,70 @@
+import colorama
+import time
+
+A = 0
+B = 2
+C = 3
+D = 5
+E = 7
+F = 8
+G = 10
+
+SHARP = 1
+FLAT = -1
+WHOLE = 2
+HALF = 1
+OCTAVE = 12
+ROOT = 0
+MAJOR_SCALE = [ROOT, WHOLE, WHOLE, HALF, WHOLE, WHOLE, WHOLE, HALF]
+MINOR_SCALE = [ROOT, WHOLE, HALF, WHOLE, WHOLE, HALF, WHOLE, WHOLE]
+
+def num_to_str(step, simple=True):
+    step = abs((step)%12)
+    if simple:
+        return ["A","A","B","C","C","D","D","E","F","F","G","G"][step]
+    return ["A","A#","B","C","C#","D","D#","E","F","F#","G","G#"][step]
+
+
+def get_fretboard(base_note, scale):
+
+    basis = base_note
+    current_scale = scale
+
+    resulting_scale = list(map(lambda x: abs(x % 12 ), [basis + sum(current_scale[:i])+step for i, step in enumerate(current_scale)]))
+
+    guitar_tuning = [D, A, D, G, B, E]
+
+    FRET_STRING = "      0¦  1|  2|  3|  4|  5|  6|  7|  8|  9| 10| 11| 12| 13| 14| 15| 16| 17| 18| 19| 20| 21| 22| 23| 24"
+
+    print(FRET_STRING)
+
+    print("-"*(1+len(FRET_STRING)))
+
+    for string in reversed(guitar_tuning):
+        string_name = num_to_str(string, False)
+        output = colorama.Back.BLACK + string_name + " "*(3-len(string_name)) + "-"
+        for fret in range(25):
+            note = abs((fret + string) % 12)
+            true_note = num_to_str(note,False)
+            # print(string, fret, note)
+            if note - basis == 0:
+                output += colorama.Fore.WHITE + " " + true_note + " "*(2-len(true_note))
+            elif note in resulting_scale:
+                output += colorama.Style.DIM + " " + true_note + " "*(2-len(true_note))
+            else:
+                output += "   "
+            output += colorama.Style.RESET_ALL + colorama.Fore.LIGHTBLACK_EX + colorama.Back.BLACK
+            if fret == 0: output += colorama.Fore.RED+"¦" +colorama.Fore.WHITE
+            else: output += "|"
+            output += colorama.Back.BLACK
+        print(output + colorama.Style.RESET_ALL)
+
+    print("-"*(1+len(FRET_STRING)))
+
+
+for note in range(12):
+    # print(colorama.Cursor.POS(1,2))
+    print(num_to_str(note,False), "Major")
+    get_fretboard(note, MAJOR_SCALE)
+
+
