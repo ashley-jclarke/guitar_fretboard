@@ -32,7 +32,7 @@ def get_fretboard(base_note, scale):
 
     resulting_scale = list(map(lambda x: abs(x % 12 ), [basis + sum(current_scale[:i])+step for i, step in enumerate(current_scale)]))
 
-    guitar_tuning = [D, A, D, G, B, E]
+    guitar_tuning = [E, A, D, G, B, E]
 
     FRET_STRING = "      0¦  1|  2|  3|  4|  5|  6|  7|  8|  9| 10| 11| 12| 13| 14| 15| 16| 17| 18| 19| 20| 21| 22| 23| 24"
 
@@ -50,7 +50,7 @@ def get_fretboard(base_note, scale):
             if note - basis == 0:
                 output += colorama.Fore.WHITE + " " + true_note + " "*(2-len(true_note))
             elif note in resulting_scale:
-                output += colorama.Style.DIM + " " + true_note + " "*(2-len(true_note))
+                output += colorama.Fore.LIGHTBLACK_EX + " " + true_note + " "*(2-len(true_note))
             else:
                 output += "   "
             output += colorama.Style.RESET_ALL + colorama.Fore.LIGHTBLACK_EX + colorama.Back.BLACK
@@ -61,10 +61,59 @@ def get_fretboard(base_note, scale):
 
     print("-"*(1+len(FRET_STRING)))
 
+import sys
 
-for note in range(12):
-    # print(colorama.Cursor.POS(1,2))
-    print(num_to_str(note,False), "Major")
-    get_fretboard(note, MAJOR_SCALE)
+args = sys.argv
+
+if len(args) == 1:
+    print(num_to_str(0, False), "Major")
+    get_fretboard(0, MAJOR_SCALE)
+
+else:
+    def invalid_base():
+        print("No argument for base")
+        print("Choose from: a, b, c, d, e, f or g")
+        sys.exit()
+
+    def invalid_mode():
+        print("No argument for mode")
+        print("Choose from: major or minor")
+        sys.exit()
+
+    key_base_index = -1
+    key_mode_index = -1
+
+    for i, arg in enumerate(args):
+        if arg == "--base": key_base_index = i+1
+        if arg == "--mode": key_mode_index = i+1
+
+    if key_base_index >= len(args) or key_base_index == -1:
+        invalid_base()
+    if key_mode_index >= len(args) or key_mode_index == -1:
+        invalid_mode()
+    
+    key = args[key_base_index].lower()
+    mode = args[key_mode_index].lower()
+
+    if key not in list("abcdefg"):
+        invalid_base()
+
+    if mode not in ["major", "minor"]:
+        invalid_mode()
+
+    mode = MAJOR_SCALE if mode == "major" else MINOR_SCALE
+    key_n = -1
+    for i in range(12):
+        key_check = num_to_str(i, False).lower()
+        if key == key_check: 
+            key_n = i
+            break
+
+    get_fretboard(key_n, mode)
+
+
+    
+    
+
 
 
