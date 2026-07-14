@@ -18,21 +18,25 @@ ROOT = 0
 MAJOR_SCALE = [ROOT, WHOLE, WHOLE, HALF, WHOLE, WHOLE, WHOLE, HALF]
 MINOR_SCALE = [ROOT, WHOLE, HALF, WHOLE, WHOLE, HALF, WHOLE, WHOLE]
 
+DEFAULT_TUNING = [E, A, D, G, B, E]
+NOTES = ["A","A#","B","C","C#","D","D#","E","F","F#","G","G#"]
+
+
+
 def num_to_str(step, simple=True):
     step = abs((step)%12)
     if simple:
         return ["A","A","B","C","C","D","D","E","F","F","G","G"][step]
-    return ["A","A#","B","C","C#","D","D#","E","F","F#","G","G#"][step]
+    return NOTES[step]
 
 
-def get_fretboard(base_note, scale):
+def get_fretboard(base_note, scale, guitar_tuning=DEFAULT_TUNING):
 
     basis = base_note
     current_scale = scale
 
     resulting_scale = list(map(lambda x: abs(x % 12 ), [basis + sum(current_scale[:i])+step for i, step in enumerate(current_scale)]))
 
-    guitar_tuning = [E, A, D, G, B, E]
 
     FRET_STRING = "      0¦  1|  2|  3|  4|  5|  6|  7|  8|  9| 10| 11| 12| 13| 14| 15| 16| 17| 18| 19| 20| 21| 22| 23| 24"
 
@@ -71,47 +75,71 @@ if len(args) == 1:
 
 else:
     def invalid_root():
-        print("No argument for root")
-        print("\t--root [a|b|c|d|e|f|g][|#]")
+        print("Invalid argument for root")
+        print("\t-r  --root [a|b|c|d|e|f|g][|#|b]")
         sys.exit()
 
     def invalid_mode():
-        print("No argument for mode")
-        print("Choose from: major or minor")
+        print("Invalid argument for mode")
+        print("\t-m  --mode [major|minor]")
+        sys.exit()
+
+    def invalid_tuning():
+        print("Invalid argument for tuning")
+        print("\t-t  --tuning [notes separated by -]")
+        print("\t\te.g.: D-A-D-G-B-E")
+        print("\t\t- can have less/more than 6 strings too")
+        print("\t\t- default to E-A-D-G-B-E")
         sys.exit()
 
     key_root_index = -1
     key_mode_index = -1
+    tuning_index = -1
 
     for i, arg in enumerate(args):
-        if arg == "--root": key_root_index = i+1
-        if arg == "--mode": key_mode_index = i+1
+        if arg in ["--root", "-r"]: key_root_index = i+1
+        if arg in ["--mode", "-m"]: key_mode_index = i+1
+        if arg in ["--tuning", "-t"]: tuning_index = i+1 
 
     if key_root_index >= len(args) or key_root_index == -1:
         invalid_root()
     if key_mode_index >= len(args) or key_mode_index == -1:
         invalid_mode()
     
-    root = args[key_root_index].lower()
+    root = args[key_root_index].upper()
     mode = args[key_mode_index].lower()
 
-    if root[0] not in list("abcdefg"):
+    if root[0] not in list("ABCDEFG"):
         invalid_root()
 
-    if len(root) == 2 and root[1] != "#": invalid_root()
+    root_n = NOTES.index(root[0])
+    
+    if len(root) > 1:
+        adjustments = root[1:].lower()
+        for adjustment in adjustments:
+            if adjustment == "#":
+                root_n += SHARP
+            elif adjustment == "b":
+                root_n += FLAT
+            else:
+                invalid_root()
+        root_n %= 12
 
     if mode not in ["major", "minor"]:
         invalid_mode()
 
     mode = MAJOR_SCALE if mode == "major" else MINOR_SCALE
-    root_n = -1
-    for i in range(12):
-        root_check = num_to_str(i, False).lower()
-        if root == root_check: 
-            root_n = i
-            break
 
-    get_fretboard(root_n, mode)
+    tuning = DEFAULT_TUNING
+
+    if tuning_index != -1:
+        if tuning_index > len(args): invalid_tuning()
+        notes = args[tuning_index].split("-")
+        new_tuning = []
+        
+
+
+    get_fretboard(root_n, mode, tuning)
 
 
     
