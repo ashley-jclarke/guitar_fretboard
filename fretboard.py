@@ -70,8 +70,8 @@ if len(args) == 1:
     get_fretboard(0, MAJOR_SCALE)
 
 else:
-    def invalid_base():
-        print("No argument for base")
+    def invalid_root():
+        print("No argument for root")
         print("Choose from: a, b, c, d, e, f or g")
         sys.exit()
 
@@ -80,36 +80,36 @@ else:
         print("Choose from: major or minor")
         sys.exit()
 
-    key_base_index = -1
+    key_root_index = -1
     key_mode_index = -1
 
     for i, arg in enumerate(args):
-        if arg == "--base": key_base_index = i+1
+        if arg == "--root": key_root_index = i+1
         if arg == "--mode": key_mode_index = i+1
 
-    if key_base_index >= len(args) or key_base_index == -1:
-        invalid_base()
+    if key_root_index >= len(args) or key_root_index == -1:
+        invalid_root()
     if key_mode_index >= len(args) or key_mode_index == -1:
         invalid_mode()
     
-    key = args[key_base_index].lower()
+    root = args[key_base_index].lower()
     mode = args[key_mode_index].lower()
 
     if key not in list("abcdefg"):
-        invalid_base()
+        invalid_root()
 
     if mode not in ["major", "minor"]:
         invalid_mode()
 
     mode = MAJOR_SCALE if mode == "major" else MINOR_SCALE
-    key_n = -1
+    root_n = -1
     for i in range(12):
-        key_check = num_to_str(i, False).lower()
-        if key == key_check: 
-            key_n = i
+        root_check = num_to_str(i, False).lower()
+        if root == root_check: 
+            root_n = i
             break
 
-    get_fretboard(key_n, mode)
+    get_fretboard(root_n, mode)
 
 
     
