@@ -72,7 +72,7 @@ if len(args) == 1:
 else:
     def invalid_root():
         print("No argument for root")
-        print("Choose from: a, b, c, d, e, f or g")
+        print("\t--root [a|b|c|d|e|f|g][|#]")
         sys.exit()
 
     def invalid_mode():
@@ -92,11 +92,13 @@ else:
     if key_mode_index >= len(args) or key_mode_index == -1:
         invalid_mode()
     
-    root = args[key_base_index].lower()
+    root = args[key_root_index].lower()
     mode = args[key_mode_index].lower()
 
-    if key not in list("abcdefg"):
+    if root[0] not in list("abcdefg"):
         invalid_root()
+
+    if len(root) == 2 and root[1] != "#": invalid_root()
 
     if mode not in ["major", "minor"]:
         invalid_mode()
