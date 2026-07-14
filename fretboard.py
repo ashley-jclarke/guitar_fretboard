@@ -65,6 +65,23 @@ def get_fretboard(base_note, scale, guitar_tuning=DEFAULT_TUNING):
 
     print("-"*(1+len(FRET_STRING)))
 
+def intnote_from_strnote(note:str) -> int:
+    root_n = NOTES.index(note[0])
+    
+    if len(root) > 1:
+        adjustments = note[1:].lower()
+        for adjustment in adjustments:
+            if adjustment == "#":
+                root_n += SHARP
+            elif adjustment == "b":
+                root_n += FLAT
+            else:
+                return None
+        root_n %= 12
+    return root_n
+
+
+
 import sys
 
 args = sys.argv
@@ -112,18 +129,7 @@ else:
     if root[0] not in list("ABCDEFG"):
         invalid_root()
 
-    root_n = NOTES.index(root[0])
-    
-    if len(root) > 1:
-        adjustments = root[1:].lower()
-        for adjustment in adjustments:
-            if adjustment == "#":
-                root_n += SHARP
-            elif adjustment == "b":
-                root_n += FLAT
-            else:
-                invalid_root()
-        root_n %= 12
+    root_n = intnote_from_strnote(root) 
 
     if mode not in ["major", "minor"]:
         invalid_mode()
@@ -136,6 +142,10 @@ else:
         if tuning_index > len(args): invalid_tuning()
         notes = args[tuning_index].split("-")
         new_tuning = []
+        for note in notes:
+            new_tuning.append(intnote_from_strnote(note))
+        if None in new_tuning: invalid_tuning()
+
         
 
 
