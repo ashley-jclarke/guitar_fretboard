@@ -68,7 +68,7 @@ def get_fretboard(base_note, scale, guitar_tuning=DEFAULT_TUNING):
 def intnote_from_strnote(note:str) -> int:
     root_n = NOTES.index(note[0])
     
-    if len(root) > 1:
+    if len(note) > 1:
         adjustments = note[1:].lower()
         for adjustment in adjustments:
             if adjustment == "#":
@@ -139,12 +139,13 @@ else:
     tuning = DEFAULT_TUNING
 
     if tuning_index != -1:
-        if tuning_index > len(args): invalid_tuning()
+        if tuning_index >= len(args): invalid_tuning()
         notes = args[tuning_index].split("-")
         new_tuning = []
         for note in notes:
             new_tuning.append(intnote_from_strnote(note))
         if None in new_tuning: invalid_tuning()
+        tuning = new_tuning
 
         
 
